@@ -71,14 +71,13 @@ def son_canli_bul(api, servis, anahtar):
 
 
 def son_dagitim_bul(api, servis, anahtar, haric=None):
-    adres = f"{api.rstrip('/')}/services/{servis}/deploys?limit=5"
+    adres = f"{api.rstrip('/')}/services/{servis}/deploys?limit=1"
     kod, veri = api_istek(adres, anahtar)
-    if kod != 200 or not isinstance(veri, list):
+    if kod != 200 or not isinstance(veri, list) or not veri:
         return None
-    for oge in veri:
-        dagitim_no = dagitim_oku(oge).get("id")
-        if dagitim_no and dagitim_no != haric:
-            return dagitim_no
+    dagitim_no = dagitim_oku(veri[0]).get("id")
+    if dagitim_no and dagitim_no != haric:
+        return dagitim_no
     return None
 
 

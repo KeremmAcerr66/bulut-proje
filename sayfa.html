@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kısa Bağlantı</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: #0f172a;
+      min-height: 100vh;
+      padding: 32px 16px;
+      background: var(--arka);
+    }
+    body.mavi {
+      --ana: #1d4ed8;
+      --koyu: #1e40af;
+      --acik: #dbeafe;
+      --arka: #eff6ff;
+      --kenar: #bfdbfe;
+    }
+    body.yesil {
+      --ana: #15803d;
+      --koyu: #166534;
+      --acik: #dcfce7;
+      --arka: #f0fdf4;
+      --kenar: #bbf7d0;
+    }
+    .kutu {
+      max-width: 680px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid var(--kenar);
+      border-top: 6px solid var(--ana);
+      border-radius: 12px;
+      padding: 28px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+    .rozet {
+      display: inline-block;
+      background: var(--acik);
+      color: var(--koyu);
+      border: 1px solid var(--kenar);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    h1 { margin: 12px 0 6px; font-size: 28px; }
+    .alt { margin: 0 0 20px; color: #475569; }
+    .bilgi {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .kart {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .etiket { display: block; font-size: 12px; color: #64748b; }
+    .deger { font-weight: 700; font-size: 15px; word-break: break-all; }
+    form {
+      display: grid;
+      grid-template-columns: 150px 1fr auto;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 560px) {
+      form { grid-template-columns: 1fr; }
+    }
+    input {
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    button {
+      padding: 10px 18px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--ana);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    button:hover { background: var(--koyu); }
+    #mesaj { min-height: 20px; margin: 0 0 18px; font-size: 14px; color: var(--koyu); }
+    #mesaj.hata { color: #b91c1c; }
+    h2 { margin: 0 0 10px; font-size: 18px; }
+    ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+    li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    li a { color: var(--ana); font-weight: 700; text-decoration: none; }
+    li span { color: #475569; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    footer {
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 13px;
+    }
+    footer a { color: #475569; text-decoration: none; }
+    footer a:hover { color: var(--ana); text-decoration: underline; }
+  </style>
+</head>
+<body class="__SINIF__">
+  <main class="kutu">
+    <span class="rozet">__ORTAM__ · __RENK__</span>
+    <h1>Kısa Bağlantı</h1>
+    <p class="alt">Uçtan uca dağıtım hattı örnek uygulaması</p>
+
+    <section class="bilgi">
+      <div class="kart">
+        <span class="etiket">Ortam</span>
+        <span class="deger">__ORTAM__</span>
+      </div>
+      <div class="kart">
+        <span class="etiket">Renk</span>
+        <span class="deger">__RENK__</span>
+      </div>
+      <div class="kart">
+        <span class="etiket">Sürüm</span>
+        <span class="deger" title="__SURUM__">__KISA_SURUM__</span>
+      </div>
+      <div class="kart">
+        <span class="etiket">Durum</span>
+        <span class="deger" id="durum">Kontrol...</span>
+      </div>
+    </section>
+
+    <form id="form">
+      <input id="kod" name="kod" placeholder="Kod (ör. okul)" required maxlength="32">
+      <input id="hedef" name="hedef" type="url" placeholder="https://example.com" required>
+      <button type="submit">Ekle</button>
+    </form>
+    <p id="mesaj"></p>
+
+    <h2>Kayıtlı Bağlantılar</h2>
+    <ul id="liste"></ul>
+
+    <footer>
+      <a href="/saglik">/saglik</a>
+      <a href="/hazir">/hazir</a>
+      <a href="/surum">/surum</a>
+      <a href="/baglanti">/baglanti</a>
+    </footer>
+  </main>
+
+  <script>
+    const form = document.getElementById("form");
+    const kodGirdi = document.getElementById("kod");
+    const hedefGirdi = document.getElementById("hedef");
+    const mesaj = document.getElementById("mesaj");
+    const liste = document.getElementById("liste");
+    const durum = document.getElementById("durum");
+
+    function yaziKur(metin, hata) {
+      mesaj.textContent = metin;
+      mesaj.className = hata ? "hata" : "";
+    }
+
+    async function durumYukle() {
+      try {
+        const yanit = await fetch("/hazir");
+        durum.textContent = yanit.ok ? "Hazır" : "Hatalı";
+      } catch (e) {
+        durum.textContent = "Erişilemiyor";
+      }
+    }
+
+    async function listeYukle() {
+      const yanit = await fetch("/baglanti");
+      if (!yanit.ok) return;
+      const veri = await yanit.json();
+      liste.textContent = "";
+      for (const kayit of veri.kayitlar || []) {
+        const oge = document.createElement("li");
+        const bag = document.createElement("a");
+        bag.href = "/git/" + encodeURIComponent(kayit.kod);
+        bag.target = "_blank";
+        bag.rel = "noopener noreferrer";
+        bag.textContent = "/git/" + kayit.kod;
+        const yol = document.createElement("span");
+        yol.textContent = kayit.hedef;
+        oge.append(bag, yol);
+        liste.append(oge);
+      }
+    }
+
+    form.addEventListener("submit", async (olay) => {
+      olay.preventDefault();
+      yaziKur("", false);
+      const kod = kodGirdi.value.trim();
+      const hedef = hedefGirdi.value.trim();
+      try {
+        const yanit = await fetch("/baglanti", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ kod, hedef }),
+        });
+        const veri = await yanit.json();
+        if (yanit.status === 201) {
+          kodGirdi.value = "";
+          hedefGirdi.value = "";
+          yaziKur("Eklendi: /git/" + veri.kod, false);
+          await listeYukle();
+        } else if (yanit.status === 409) {
+          yaziKur("Bu kod zaten kayıtlı.", true);
+        } else {
+          yaziKur("Geçersiz kod veya adres.", true);
+        }
+      } catch (e) {
+        yaziKur("Bağlantı hatası oluştu.", true);
+      }
+    });
+
+    durumYukle();
+    listeYukle();
+  </script>
+</body>
+</html>

@@ -25,6 +25,9 @@ class SahteRenderIsleyici(BaseHTTPRequestHandler):
         yol = parca.path
 
         if yol == "/v1/services/srv-123/deploys":
+            if durum.get("liste") is not None:
+                self.json_yaz(200, durum["liste"])
+                return
             self.json_yaz(
                 200,
                 [
@@ -207,6 +210,31 @@ class DagitTest(unittest.TestCase):
         self.assertFalse(sonuc)
         self.assertIsNone(durum["geri_alinan"])
         self.assertEqual(durum["canli_id"], "dep-eski")
+
+    def test_kuyrukta_eskiyi_secmez(self):
+        _, render_taban, durum = self.sunucu_ac()
+        durum["liste"] = [
+            {"deploy": {"id": "dep-eski", "status": "live"}},
+            {"deploy": {"id": "dep-daha-eski", "status": "deactivated"}},
+        ]
+        bulunan = dagit.son_dagitim_bul(
+            f"{render_taban}/v1",
+            "srv-123",
+            "test-anahtar",
+            haric="dep-eski",
+        )
+        self.assertIsNone(bulunan)
+        durum["liste"] = [
+            {"deploy": {"id": "dep-yeni", "status": "created"}},
+            {"deploy": {"id": "dep-eski", "status": "live"}},
+        ]
+        yeni = dagit.son_dagitim_bul(
+            f"{render_taban}/v1",
+            "srv-123",
+            "test-anahtar",
+            haric="dep-eski",
+        )
+        self.assertEqual(yeni, "dep-yeni")
 
 
 if __name__ == "__main__":
