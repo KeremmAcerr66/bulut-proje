@@ -1,0 +1,134 @@
+name: Dagitim Hatti
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test Kapisi
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kodu al
+        uses: actions/checkout@v4
+      - name: Python kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Testleri calistir
+        run: python -m unittest discover -s . -p "test_*.py" -v
+
+  paket:
+    name: Tek Paket Olustur
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      ozet: ${{ steps.kayit.outputs.ozet }}
+      surum: ${{ github.sha }}
+    steps:
+      - name: Kodu al
+        uses: actions/checkout@v4
+      - name: Imaj adini hazirla
+        id: ad
+        run: echo "imaj=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+      - name: Buildx hazirla
+        uses: docker/setup-buildx-action@v3
+      - name: Kayit defterine giris
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Imaji tek seferde derle
+        id: derle
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          provenance: false
+          tags: |
+            ${{ steps.ad.outputs.imaj }}:latest
+            ${{ steps.ad.outputs.imaj }}:${{ github.sha }}
+          build-args: |
+            SURUM=${{ github.sha }}
+      - name: Dortlu kayit uret
+        id: kayit
+        env:
+          IMAJ_AD: ${{ steps.ad.outputs.imaj }}
+          IMAJ_DIGEST: ${{ steps.derle.outputs.digest }}
+          COMMIT_NO: ${{ github.sha }}
+        run: |
+          OZET="${IMAJ_AD}@${IMAJ_DIGEST}"
+          echo "ozet=${OZET}" >> "$GITHUB_OUTPUT"
+          python3 -c "import json, os, pathlib; pathlib.Path('dortlu_kayit.json').write_text(json.dumps({'commit': os.environ['COMMIT_NO'], 'imaj_ozet': os.environ['IMAJ_AD'] + '@' + os.environ['IMAJ_DIGEST'], 'yapilandirma': 'render.yaml', 'test_sonucu': 'gecti'}, indent=2), encoding='utf-8')"
+          echo "### Dortlu Surum Kaydi" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Commit: \`${COMMIT_NO}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Imaj ozeti: \`${OZET}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Yapilandirma: \`render.yaml\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Test sonucu: \`gecti\`" >> "$GITHUB_STEP_SUMMARY"
+      - name: Dortlu kaydi sakla
+        uses: actions/upload-artifact@v4
+        with:
+          name: dortlu-kayit
+          path: dortlu_kayit.json
+
+  deneme:
+    name: Deneme Ortami
+    needs:
+      - test
+      - paket
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: deneme
+    steps:
+      - name: Kodu al
+        uses: actions/checkout@v4
+      - name: Python kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Deneme dagitimi ve dogrulama
+        env:
+          RENDER_KANCA: ${{ secrets.RENDER_KANCA }}
+          RENDER_ANAHTAR: ${{ secrets.RENDER_ANAHTAR }}
+          RENDER_SERVIS: ${{ vars.RENDER_SERVIS }}
+          HEDEF_ADRES: ${{ vars.HEDEF_ADRES }}
+          IMAJ_OZET: ${{ needs.paket.outputs.ozet }}
+          BEKLENEN_SURUM: ${{ needs.paket.outputs.surum }}
+        run: python dagit.py
+
+  canli:
+    name: Canli Ortam
+    needs:
+      - paket
+      - deneme
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: canli
+    steps:
+      - name: Kodu al
+        uses: actions/checkout@v4
+      - name: Python kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Ayni paketi canliya al
+        env:
+          RENDER_KANCA: ${{ secrets.RENDER_KANCA }}
+          RENDER_ANAHTAR: ${{ secrets.RENDER_ANAHTAR }}
+          RENDER_SERVIS: ${{ vars.RENDER_SERVIS }}
+          HEDEF_ADRES: ${{ vars.HEDEF_ADRES }}
+          IMAJ_OZET: ${{ needs.paket.outputs.ozet }}
+          BEKLENEN_SURUM: ${{ needs.paket.outputs.surum }}
+        run: python dagit.py

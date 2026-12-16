@@ -1,0 +1,34 @@
+services:
+  - type: web
+    name: kisa-bag-deneme
+    runtime: image
+    plan: free
+    healthCheckPath: /hazir
+    image:
+      url: ghcr.io/keremmacerr66/bulut-proje:latest
+    envVars:
+      - key: ORTAM
+        value: deneme
+      - key: RENK
+        value: mavi
+      - key: HATA_MODU
+        value: "0"
+      - key: VERI_YOLU
+        value: /uygulama/veri/baglanti.db
+
+  - type: web
+    name: kisa-bag-canli
+    runtime: image
+    plan: free
+    healthCheckPath: /hazir
+    image:
+      url: ghcr.io/keremmacerr66/bulut-proje:latest
+    envVars:
+      - key: ORTAM
+        value: canli
+      - key: RENK
+        value: yesil
+      - key: HATA_MODU
+        value: "0"
+      - key: VERI_YOLU
+        value: /uygulama/veri/baglanti.db
