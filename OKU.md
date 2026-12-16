@@ -4,8 +4,9 @@ Kisa baglanti uygulamasi (`uygulama.py`) icin GitHub Actions ve Render tabanli d
 
 ## Dosyalar
 
-- `uygulama.py`: Python standart kutuphaneli kisa baglanti servisi (`/saglik`, `/hazir`, `/surum`, `/baglanti`, `/git/<kod>`).
-- `sonra_test.py`: Dagitim sonrasi dogrulama testi (`/saglik`, `/hazir`, `/surum`, `/git/ornek`).
+- `uygulama.py`: Python standart kutuphaneli kisa baglanti servisi (`/`, `/saglik`, `/hazir`, `/surum`, `/baglanti`, `/git/<kod>`).
+- `sayfa.html`: Ortam rengine gore (`mavi`/`yesil`) degisen sade web arayuzu.
+- `sonra_test.py`: Dagitim sonrasi dogrulama testi (`/`, `/saglik`, `/hazir`, `/surum`, `/git/ornek`).
 - `dagit.py`: Render deploy hook tetikleyici, dagitim takip ve hata aninda onceki surume otomatik geri alma (`rollback`) araci.
 - `test_uygulama.py`, `test_dagit.py`: Birim ve geri alma testleri.
 - `Dockerfile`, `.dockerignore`: Tek paket (imaj) olusturma dosyalari.

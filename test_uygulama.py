@@ -25,7 +25,10 @@ def istek_gonder(adres, yontem="GET", veri=None):
     try:
         with acici.open(istek, timeout=5) as yanit:
             metin = yanit.read().decode("utf-8")
-            return yanit.status, yanit.headers, json.loads(metin) if metin else None
+            tur = yanit.headers.get("Content-Type", "")
+            if metin and "application/json" in tur:
+                return yanit.status, yanit.headers, json.loads(metin)
+            return yanit.status, yanit.headers, metin
     except HTTPError as hata:
         try:
             metin = hata.read().decode("utf-8")
@@ -66,10 +69,39 @@ class UygulamaTest(unittest.TestCase):
     def test_kok(self):
         kod, baslik, veri = istek_gonder(f"{self.adres}/")
         self.assertEqual(kod, 200)
-        self.assertEqual(veri["ad"], "kisa-bag")
+        self.assertIn("text/html", baslik.get("Content-Type", ""))
+        self.assertIn('class="mavi"', veri)
+        self.assertIn('id="form"', veri)
+        self.assertIn("test-1", veri)
+        self.assertIn("deneme", veri)
         self.assertEqual(baslik.get("X-Surum"), "test-1")
         self.assertEqual(baslik.get("X-Ortam"), "deneme")
         self.assertEqual(baslik.get("X-Renk"), "mavi")
+
+    def test_kok_yesil(self):
+        with tempfile.TemporaryDirectory() as gecici:
+            ayar = {
+                "port": 0,
+                "surum": "abcdef1234567",
+                "ortam": "canli",
+                "renk": "yesil",
+                "veri_yolu": os.path.join(gecici, "veri.db"),
+                "hata": False,
+            }
+            yesil = uygulama.sunucu_kur(ayar, konak="127.0.0.1")
+            ip = threading.Thread(target=yesil.serve_forever, daemon=True)
+            ip.start()
+            try:
+                port = yesil.server_address[1]
+                kod, baslik, veri = istek_gonder(f"http://127.0.0.1:{port}/")
+                self.assertEqual(kod, 200)
+                self.assertIn('class="yesil"', veri)
+                self.assertIn("abcdef1", veri)
+                self.assertEqual(baslik.get("X-Renk"), "yesil")
+            finally:
+                yesil.shutdown()
+                yesil.server_close()
+                ip.join(timeout=2)
 
     def test_saglik(self):
         kod, _, veri = istek_gonder(f"{self.adres}/saglik")

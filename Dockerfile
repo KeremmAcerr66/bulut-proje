@@ -12,6 +12,7 @@ WORKDIR /uygulama
 RUN useradd -u 10001 -m kullanici && mkdir -p /uygulama/veri && chown -R kullanici:kullanici /uygulama
 
 COPY --chown=kullanici:kullanici uygulama.py /uygulama/uygulama.py
+COPY --chown=kullanici:kullanici sayfa.html /uygulama/sayfa.html
 
 USER 10001
 

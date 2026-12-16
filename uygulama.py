@@ -1,3 +1,4 @@
+import html
 import json
 import os
 import re
@@ -8,6 +9,7 @@ from urllib.parse import urlparse
 
 
 KOD_DESEN = re.compile(r"^[a-zA-Z0-9_-]{1,32}$")
+SAYFA_YOLU = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sayfa.html")
 
 
 class Depo:
@@ -92,6 +94,20 @@ def hedef_gecerli(hedef):
     return parca.scheme in ("http", "https") and bool(parca.netloc)
 
 
+def sayfa_oku(ayar):
+    with open(SAYFA_YOLU, "r", encoding="utf-8") as dosya:
+        sablon = dosya.read()
+    surum = str(ayar["surum"])
+    sinif = "yesil" if ayar["renk"] == "yesil" else "mavi"
+    return (
+        sablon.replace("__SINIF__", sinif)
+        .replace("__ORTAM__", html.escape(str(ayar["ortam"])))
+        .replace("__RENK__", html.escape(str(ayar["renk"])))
+        .replace("__SURUM__", html.escape(surum))
+        .replace("__KISA_SURUM__", html.escape(surum[:7]))
+    )
+
+
 class Isleyici(BaseHTTPRequestHandler):
     def ustbilgi_ekle(self):
         ayar = self.server.ayar
@@ -103,6 +119,15 @@ class Isleyici(BaseHTTPRequestHandler):
         govde = json.dumps(veri, ensure_ascii=False).encode("utf-8")
         self.send_response(durum)
         self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(govde)))
+        self.ustbilgi_ekle()
+        self.end_headers()
+        self.wfile.write(govde)
+
+    def html_gonder(self, durum, metin):
+        govde = metin.encode("utf-8")
+        self.send_response(durum)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Content-Length", str(len(govde)))
         self.ustbilgi_ekle()
         self.end_headers()
@@ -124,15 +149,7 @@ class Isleyici(BaseHTTPRequestHandler):
         depo = self.server.depo
 
         if yol == "/":
-            self.json_gonder(
-                200,
-                {
-                    "ad": "kisa-bag",
-                    "surum": ayar["surum"],
-                    "ortam": ayar["ortam"],
-                    "renk": ayar["renk"],
-                },
-            )
+            self.html_gonder(200, sayfa_oku(ayar))
             return
 
         if yol == "/saglik":
