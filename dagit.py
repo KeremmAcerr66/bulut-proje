@@ -33,6 +33,8 @@ def api_istek(adres, anahtar, yontem="GET", veri=None, sure=20):
     if veri is not None:
         govde = json.dumps(veri).encode("utf-8")
         baslik["Content-Type"] = "application/json"
+    elif yontem in ("POST", "PUT", "PATCH"):
+        govde = b""
     istek = Request(adres, data=govde, headers=baslik, method=yontem)
     try:
         with urlopen(istek, timeout=sure) as yanit:
@@ -106,26 +108,46 @@ def kanca_tetikle(kanca, imaj="", sure=20):
         return False, None
 
 
-def dagitim_bekle(api, servis, dagitim_no, anahtar, bekle=5, asim=300):
+def dagitim_iptal(api, servis, dagitim_no, anahtar):
+    adres = f"{api.rstrip('/')}/services/{servis}/deploys/{dagitim_no}/cancel"
+    kod, veri = api_istek(adres, anahtar, yontem="POST")
+    if kod in (200, 201, 202):
+        print(f"[DAGIT] Takilan dagitim iptal edildi: {dagitim_no}")
+        return True
+    print(f"[DAGIT] Iptal edilemedi ({dagitim_no}): {kod} {veri}")
+    return False
+
+
+def dagitim_bekle(api, servis, dagitim_no, anahtar, bekle=5, asim=240):
     baslangic = time.monotonic()
+    son_yaz = baslangic - 30
+    son_durum = None
     adres = f"{api.rstrip('/')}/services/{servis}/deploys/{dagitim_no}"
     while True:
+        simdi = time.monotonic()
         kod, veri = api_istek(adres, anahtar)
         if kod == 200:
             durum = dagitim_oku(veri).get("status", "")
-            print(f"[DAGIT] Durum ({dagitim_no}): {durum}")
+            if durum != son_durum or simdi - son_yaz >= 30:
+                print(f"[DAGIT] Durum ({dagitim_no}): {durum}")
+                son_durum = durum
+                son_yaz = simdi
             if durum == "live":
                 return True
             if durum in HATA_DURUM:
                 return False
-        if time.monotonic() - baslangic >= asim:
+        elif simdi - son_yaz >= 30:
+            print(f"[DAGIT] API yaniti ({dagitim_no}): {kod}")
+            son_yaz = simdi
+        if simdi - baslangic >= asim:
             print(f"[DAGIT] Zaman asimi ({dagitim_no})")
+            dagitim_iptal(api, servis, dagitim_no, anahtar)
             return False
         if bekle > 0:
             time.sleep(bekle)
 
 
-def geri_al(api, servis, onceki, anahtar, bekle=5, asim=300):
+def geri_al(api, servis, onceki, anahtar, bekle=5, asim=240):
     print(f"[GERI-AL] Onceki surume donuluyor: {onceki}")
     adres = f"{api.rstrip('/')}/services/{servis}/rollback"
     kod, veri = api_istek(adres, anahtar, yontem="POST", veri={"deployId": onceki})
@@ -147,7 +169,7 @@ def dagit_ve_dogrula(
     beklenen="",
     api="https://api.render.com/v1",
     bekle=5,
-    asim=300,
+    asim=240,
     test_deneme=12,
     test_bekle=5,
 ):
@@ -199,7 +221,7 @@ def ana():
     beklenen = os.environ.get("BEKLENEN_SURUM", "")
     api = os.environ.get("RENDER_API", "https://api.render.com/v1")
     bekle = float(os.environ.get("BEKLE_SN", "5"))
-    asim = float(os.environ.get("ZAMAN_ASIMI", "300"))
+    asim = float(os.environ.get("ZAMAN_ASIMI", "240"))
     test_deneme = int(os.environ.get("TEST_DENEME", "12"))
     test_bekle = float(os.environ.get("TEST_BEKLE", "5"))
 

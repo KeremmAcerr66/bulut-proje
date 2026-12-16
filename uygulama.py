@@ -74,7 +74,7 @@ class Depo:
 
 def ayar_al():
     return {
-        "port": int(os.environ.get("PORT", "8080")),
+        "port": int(os.environ.get("PORT") or "8080"),
         "surum": os.environ.get("SURUM", "v1"),
         "ortam": os.environ.get("ORTAM", "yerel"),
         "renk": os.environ.get("RENK", "mavi"),
@@ -230,6 +230,8 @@ class Isleyici(BaseHTTPRequestHandler):
 
 
 class Sunucu(ThreadingHTTPServer):
+    daemon_threads = True
+
     def __init__(self, adres, isleyici, depo, ayar):
         super().__init__(adres, isleyici)
         self.depo = depo
@@ -245,6 +247,12 @@ def sunucu_kur(ayar=None, konak="0.0.0.0"):
 
 def baslat():
     sunucu = sunucu_kur()
+    ayar = sunucu.ayar
+    print(
+        f"Dinleniyor: 0.0.0.0:{sunucu.server_address[1]} "
+        f"(ortam={ayar['ortam']}, renk={ayar['renk']}, surum={ayar['surum'][:7]})",
+        flush=True,
+    )
     try:
         sunucu.serve_forever()
     finally:

@@ -71,6 +71,11 @@ class SahteRenderIsleyici(BaseHTTPRequestHandler):
             self.json_yaz(201, {"id": "dep-geri", "status": "update_in_progress"})
             return
 
+        if yol == "/v1/services/srv-123/deploys/dep-yeni/cancel":
+            durum["iptal_edilen"] = "dep-yeni"
+            self.json_yaz(200, {"id": "dep-yeni", "status": "canceled"})
+            return
+
         self.json_yaz(404, {"hata": "yok"})
 
     def log_message(self, bicim, *arguman):
@@ -104,6 +109,7 @@ class DagitTest(unittest.TestCase):
             "kanca_cagri": 0,
             "imaj_url": "",
             "geri_alinan": None,
+            "iptal_edilen": None,
         }
         render = SahteRender(durum)
         render_ip = threading.Thread(target=render.serve_forever, daemon=True)
@@ -235,6 +241,30 @@ class DagitTest(unittest.TestCase):
             haric="dep-eski",
         )
         self.assertEqual(yeni, "dep-yeni")
+
+    def test_zaman_asiminda_iptal(self):
+        uyg_adres, render_taban, durum = self.sunucu_ac(
+            surum="sha-444",
+            hata=False,
+            yeni_durum="update_in_progress",
+        )
+        sonuc = dagit.dagit_ve_dogrula(
+            kanca=f"{render_taban}/deploy/srv-123?key=gizli",
+            anahtar="test-anahtar",
+            servis="srv-123",
+            hedef=uyg_adres,
+            imaj="ghcr.io/ornek/kisa-bag@sha256:eeee5555",
+            beklenen="sha-444",
+            api=f"{render_taban}/v1",
+            bekle=0,
+            asim=0,
+            test_deneme=1,
+            test_bekle=0,
+        )
+        self.assertFalse(sonuc)
+        self.assertEqual(durum["iptal_edilen"], "dep-yeni")
+        self.assertIsNone(durum["geri_alinan"])
+        self.assertEqual(durum["canli_id"], "dep-eski")
 
 
 if __name__ == "__main__":

@@ -1,8 +1,7 @@
 FROM python:3.13-slim
 
 ENV PYTHONUNBUFFERED=1 \
-    PYTHONDONTWRITEBYTECODE=1 \
-    PORT=8080
+    PYTHONDONTWRITEBYTECODE=1
 
 ARG SURUM=v1
 ENV SURUM=${SURUM}
@@ -16,6 +15,6 @@ COPY --chown=kullanici:kullanici sayfa.html /uygulama/sayfa.html
 
 USER 10001
 
-EXPOSE 8080
+EXPOSE 10000
 
 CMD ["python", "uygulama.py"]

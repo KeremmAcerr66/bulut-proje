@@ -11,6 +11,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: dagitim-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   test:
     name: Test Kapisi
