@@ -71,7 +71,7 @@ class UygulamaTest(unittest.TestCase):
         self.assertEqual(kod, 200)
         self.assertIn("text/html", baslik.get("Content-Type", ""))
         self.assertIn('class="mavi"', veri)
-        self.assertIn('id="form"', veri)
+        self.assertIn('id="durum"', veri)
         self.assertIn("test-1", veri)
         self.assertIn("deneme", veri)
         self.assertEqual(baslik.get("X-Surum"), "test-1")

@@ -38,7 +38,7 @@ def tek_kontrol(adres, beklenen="", sure=10):
 
     kod, baslik, govde = istek_at(f"{taban}/", sure)
     tur = baslik.get("Content-Type", "") if baslik else ""
-    if kod != 200 or "text/html" not in tur or 'id="form"' not in govde:
+    if kod != 200 or "text/html" not in tur or 'id="durum"' not in govde:
         return False, f"/ basarisiz: {kod}"
 
     kod, _, govde = istek_at(f"{taban}/saglik", sure)
